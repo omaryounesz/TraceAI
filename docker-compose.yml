@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: traceai
+      POSTGRES_PASSWORD: traceai
+      POSTGRES_DB: traceai
+    ports:
+      - "5432:5432"
+    volumes:
+      - traceai_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U traceai -d traceai"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Optional: Redis for future Celery workers (repo indexing, etc.)
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    profiles:
+      - optional
+
+volumes:
+  traceai_pg:
